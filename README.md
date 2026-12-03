@@ -10,7 +10,7 @@ An automated LinkedIn social listening workflow built in [n8n](https://n8n.io) t
 4. **Matches** post authors against your ICP Master List (fetched via Sheets API inside the Code node)
 5. **Scores and classifies** posts into Tier 1/2/3 using keyword matching, title filtering, engagement thresholds, spam detection, and hiring-post filters
 6. **Geo-filters** each scored survivor by enriching its author profile via the [Apify LinkedIn Profile Scraper](https://apify.com/datadoping/linkedin-profile-scraper) and keeping only authors in target regions (EU/UK/Canada/US/Australia/New Zealand)
-7. **LLM qualification** via OpenRouter (Gemini 2.5 Flash) rates each post as HOT, WARM, or COLD in batches of 5, and drops COLD posts
+7. **LLM qualification** via OpenRouter (Gemini 3.8 Flash) rates each post as HOT, WARM, or COLD in batches of 5, and drops COLD posts
 8. **Writes results** to a Google Sheet engagement queue with all metadata
 9. **Notifies you** via ClickUp Chat and Twilio SMS
 
@@ -93,7 +93,7 @@ Minimum score threshold: 2. Daily cap: 20 posts. ICP matches auto-bump to Tier 1
 
 ### LLM Qualification
 
-Posts that pass scoring are sent to Gemini 2.5 Flash via OpenRouter in batches of 5:
+Posts that pass scoring are sent to Gemini 3.8 Flash via OpenRouter in batches of 5:
 
 - **HOT**: Active buying intent or pain point
 - **WARM**: Relevant role, worth engaging for relationship building
@@ -196,6 +196,10 @@ Add or remove country codes to widen or narrow coverage. Set `DROP_UNKNOWN = fal
 
 Edit the `model` field in LLM Qualify. Any OpenRouter-compatible model works. The `BATCH_SIZE` constant controls how many posts are sent per LLM call (default: 5).
 
+Models get retired. If LLM Qualify starts failing with `Request failed with status code 404`, the model has most likely been removed from OpenRouter: check its page on [openrouter.ai](https://openrouter.ai/models) and switch to a current one. A 401 points to your API key and a 402 to your credits.
+
+The call sets `max_tokens: 8000` and `reasoning: { effort: 'low' }`. Newer models reason before answering, and those reasoning tokens count against `max_tokens`, so a low limit can cut off the JSON. Low effort is plenty for classification.
+
 ### Notification Channels
 
 - Remove ClickUp/SMS nodes if not needed
@@ -215,12 +219,17 @@ Edit the `model` field in LLM Qualify. Any OpenRouter-compatible model works. Th
 |---------|-------------|
 | Apify - Posts Search (15 keywords x 100/day, weekdays) | ~$5-8 |
 | Apify - Profile Scraper (geo enrichment, ~20/day x weekdays) | ~$1-3 |
-| OpenRouter (Gemini 2.5 Flash) | < $1 |
+| OpenRouter (Gemini 3.8 Flash) | < $1 |
 | Twilio SMS | < $1 |
 | n8n (self-hosted) | Free |
 | **Total** | **~$8-13/month** |
 
 ## Changelog
+
+### v4.1 (December 2026)
+- Switched LLM Qualify from `google/gemini-2.5-flash`, which OpenRouter stopped serving on December 1, 2026, to `google/gemini-3.8-flash`
+- Raised `max_tokens` from 4000 to 8000 and set `reasoning: { effort: 'low' }` so reasoning tokens can't truncate the JSON response
+- Removed `build-workflow.js`, an outdated generator that built a pre-v4 version of the pipeline. `linkedin-social-listening-workflow.json` is the file to import
 
 ### v4 (June 2026)
 - Switched the post source to the `datadoping/linkedin-posts-search-scraper` actor (keyword/date/sort input) and remapped Normalize Results to its nested schema (`post_url`, `author.*`, `stats.*`, `content.*`, `input`)
