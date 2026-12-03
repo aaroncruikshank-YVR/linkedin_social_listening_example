@@ -229,6 +229,7 @@ The call sets `max_tokens: 8000` and `reasoning: { effort: 'low' }`. Newer model
 ### v4.1 (December 2026)
 - Switched LLM Qualify from `google/gemini-2.5-flash`, which OpenRouter stopped serving on December 1, 2026, to `google/gemini-3.8-flash`
 - Raised `max_tokens` from 4000 to 8000 and set `reasoning: { effort: 'low' }` so reasoning tokens can't truncate the JSON response
+- Removed `build-workflow.js`, an outdated generator that built a pre-v4 version of the pipeline. `linkedin-social-listening-workflow.json` is the file to import
 
 ### v4 (June 2026)
 - Switched the post source to the `datadoping/linkedin-posts-search-scraper` actor (keyword/date/sort input) and remapped Normalize Results to its nested schema (`post_url`, `author.*`, `stats.*`, `content.*`, `input`)
