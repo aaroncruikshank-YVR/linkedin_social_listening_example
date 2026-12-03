@@ -41,7 +41,7 @@ OpenRouter gives you access to multiple LLM providers through a single API. You'
 2. Add credits (even $5 will last months for this use case)
 3. Get your API key from the dashboard
 
-Recommended model: `google/gemini-2.5-flash` (fast, cheap, good at classification).
+Recommended model: `google/gemini-3.8-flash` (fast, cheap, good at classification). Models get retired over time: if the LLM step starts returning a 404, check the model's page on openrouter.ai and switch to a current one.
 
 Cost: less than $1/month.
 
@@ -315,7 +315,7 @@ Add any other spam patterns you notice after running for a week.
 
 ```json
 {
-  "model": "google/gemini-2.5-flash",
+  "model": "google/gemini-3.8-flash",
   "messages": [
     {
       "role": "system",
@@ -327,7 +327,8 @@ Add any other spam patterns you notice after running for a week.
     }
   ],
   "temperature": 0.1,
-  "max_tokens": 200
+  "max_tokens": 1000,
+  "reasoning": { "effort": "low" }
 }
 ```
 
@@ -405,7 +406,7 @@ After 5-7 days of data, review your Engagement Queue and ask:
 | Service | Monthly Cost |
 |---------|-------------|
 | Apify (LinkedIn scraper) | $3-5 |
-| OpenRouter (Gemini 2.5 Flash) | < $1 |
+| OpenRouter (Gemini 3.8 Flash) | < $1 |
 | Make.com (paid plan) | $9 |
 | Twilio SMS (optional) | < $1 |
 | **Total** | **$13-16/month** |
